@@ -301,7 +301,7 @@ function drawBossBar() {
 }
 function drawComboHud() {
   if (!running || combo < 2) return;
-  var mul = comboMult(), k = Math.max(0, comboT / 2.5);
+  var mul = comboMult(), k = Math.max(0, comboT / 3.5);
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.font = '900 ' + (16 + Math.min(combo, 30) * 0.3) * S + 'px Tajawal, sans-serif';
