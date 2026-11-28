@@ -227,7 +227,7 @@ function drawCoinHud() {
   ctx.beginPath(); ctx.arc(18 * S, 62 * S, 4.6 * S, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#ffd166'; ctx.font = '700 ' + 17 * S + 'px Tajawal, sans-serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(String(wallet + runCoins), 32 * S, 63 * S);
+  ctx.fillText(String(runCoins), 32 * S, 63 * S);
   ctx.restore();
 }
 function drawDrops() {
