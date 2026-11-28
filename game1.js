@@ -178,7 +178,7 @@ function skinImg() {
 applyShip();
 refreshWallet();
 var powerShipImg = loadImg(typeof POWER_SHIP_SRC === 'string' ? POWER_SHIP_SRC : 'ship2.png');
-var powerBulletImg = loadImg('bullet-power.png');   // اختياري: يرسم بديلًا متجهًا إذا غاب
+var powerBulletImg = loadImg('data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==');   // بكسل شفاف: يستخدم الرسم المتجه المدمج للطلقات
 
 function resize() {
   var dpr = Math.min(2, window.devicePixelRatio || 1);
