@@ -164,8 +164,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 #resultCard[hidden],#rsRecord[hidden]{display:none}
 #overlay>*{flex-shrink:0}
 #homeHero{flex:0 0 150px}
-/* زر الإيقاف بجانب زر الصوت (يمين) بدل فوق عداد العملات */
-#pauseBtn{left:auto;right:62px}
+/* تبسيط واجهة اللعب: إخفاء زر الصوت (موجود بالإعدادات) و"الأفضل"، وتصغير زر الإيقاف */
+#quickMute,#best{display:none}
+#hud{justify-content:space-between}
+#pauseBtn{left:auto;right:10px;top:calc(46px + env(safe-area-inset-top));width:34px;height:34px}
+#pauseBtn::before{width:15px;height:15px}
+#pauseBtn.on{opacity:.5}
 /* اختيار المركبة: منع انضغاط المعرض وتكبير المركبات */
 .shipPanel>*{flex-shrink:0}
 #cf{height:255px;flex:0 0 255px}
