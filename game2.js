@@ -514,6 +514,7 @@ musicBtn.addEventListener('click', function () {
   else if (!muted && running && !paused) startMusic();
 });
 
+
 resize(); hearts();
 document.getElementById('quickMute').classList.toggle('off', muted);
 last = performance.now(); render(0.016);
