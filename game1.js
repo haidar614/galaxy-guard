@@ -27,7 +27,7 @@ var maxLives = 3;
 
 /* ---------- الكومبو والاهتزاز ---------- */
 var combo = 0, comboT = 0, comboBest = 0, shake = 0;
-function comboMult() { return 1 + Math.floor(combo / 5); }
+function comboMult() { return Math.min(4, 1 + Math.floor(combo / 5)); }
 function addKillScore(al) {
   combo++; comboT = 2.5;
   if (combo > comboBest) comboBest = combo;
@@ -490,7 +490,7 @@ function update(dt) {
   fireT -= dt;
   if (fireT <= 0) { fire(); fireT = ship.fireInt; }
   spawnT -= dt;
-  if (spawnT <= 0) { spawn(); spawnT = (0.5 + Math.random() * 0.5) * Math.max(0.32, 0.95 - level * 0.04); }
+  if (spawnT <= 0) { spawn(); spawnT = (0.5 + Math.random() * 0.5) * Math.max(0.32, 1.05 - level * 0.04); }
   if (level >= 2) {
     swarmT -= dt;
     if (swarmT <= 0) { spawnSwarm(); swarmT = 10 + Math.random() * 5; }
