@@ -22,7 +22,7 @@ var aliens = [], bullets = [], parts = [], stars = [], ebullets = [], drops = []
 var SHIELD_TIME = 8, MULTI_TIME = 10, POWER_TIME = 12;
 var ship = { x: 0, target: 0, y: 0, ty: 0, inv: 0, power: 0, flash: 0, shield: 0, multi: 0 };
 var keys = {};
-var swarmT = 8;
+var swarmT = 8, bossQueued = false;
 var maxLives = 3;
 
 /* ---------- الكومبو والاهتزاز ---------- */
@@ -222,7 +222,10 @@ function checkLevel() {
     levelEl.textContent = 'LEVEL ' + level;
     showLevelToast();
     sfx.level();
-    if (level % 5 === 0 && level > previousLevel) spawnBoss();
+    if (Math.floor(level / 5) > Math.floor(previousLevel / 5)) {   // عبرنا مضاعف 5 (حتى لو قفزنا عدة مستويات)
+      if (aliens.some(function (q) { return q.type === 'boss'; })) bossQueued = true;   // زعيم حي: ننتظر موته
+      else spawnBoss();
+    }
   }
 }
 function difficultyTier() { return Math.floor((level - 1) / 5); }
@@ -289,7 +292,7 @@ function spawnBoss() {
 }
 
 function reset() {
-  applyShip(); score = 0; lives = maxLives; level = 1; cfloats = []; runCoins = 0; startRunToken();
+  applyShip(); score = 0; lives = maxLives; level = 1; cfloats = []; runCoins = 0; bossQueued = false; startRunToken();
   combo = 0; comboT = 0; comboBest = 0; shake = 0;
   aliens = []; bullets = []; parts = []; ebullets = []; drops = [];
   spawnT = 0.5; fireT = 0; clock = 0;
@@ -457,6 +460,7 @@ function nearestAlienAhead(x, y) {
 function killAlien(idx) {
   var al = aliens[idx];
   aliens.splice(idx, 1);
+  if (al.type === 'boss' && bossQueued) { bossQueued = false; setTimeout(function () { if (running) spawnBoss(); }, 2500); }
   addKillScore(al);
   awardCoins(al);
   maybeDrop(al);
