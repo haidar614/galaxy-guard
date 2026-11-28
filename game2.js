@@ -132,17 +132,22 @@ function drawShipSprite(img, x, y, sz) {
 }
 function drawShip() {
   var strong = ship.power > 0 && !(ship.power < 2 && Math.floor(clock * 10) % 2 === 0);
-  var img = skinImg();
+  var powered = strong && imgReady(powerShipImg);
+  var img = powered ? powerShipImg : skinImg();
   if (!imgReady(img)) { drawShipVector(); return; }
   if (ship.inv > 0 && Math.floor(ship.inv * 12) % 2 === 0) return;
-  var sz = (strong ? 70 : 60) * S;
+  var sz = (powered ? 76 : 60) * S;
   var x = ship.x - sz / 2, y = ship.y - sz * 0.55;
   ctx.save();
   if (strong) {
     ctx.shadowColor = '#ffd166';
     ctx.shadowBlur = 16 + 6 * Math.sin(clock * 8);
   }
-  drawShipSprite(img, x, y, sz);
+  if (powered) {
+    ctx.drawImage(img, x, y, sz, sz);   // المركبة القوية: صورتها الأصلية كما هي
+  } else {
+    drawShipSprite(img, x, y, sz);
+  }
   if (ship.flash > 0) {
     var k = Math.min(1, ship.flash / 0.6);
     ctx.shadowBlur = 0;
@@ -357,16 +362,16 @@ function render(dt) {
       }
       ctx.restore(); continue;
     }
-    // الطلقات العادية والقوية: رسم متجه متوهج (لا يعتمد على صور خارجية)
+    // الطلقات: القوية معيّنات زرقاء مثل المركبة القوية، والعادية كبسولات ذهبية
     ctx.save();
     ctx.translate(bl.x, bl.y);
     ctx.rotate(Math.atan2(bl.vx || 0, bl.v));
     if (bl.dmg > 1) {
       ctx.shadowColor = '#5ee7ff'; ctx.shadowBlur = 12;
       ctx.fillStyle = '#2f8cff';
-      ctx.beginPath(); ctx.ellipse(0, 0, 5 * S, 12 * S, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -12 * S); ctx.lineTo(4.5 * S, 0); ctx.lineTo(0, 12 * S); ctx.lineTo(-4.5 * S, 0); ctx.closePath(); ctx.fill();
       ctx.shadowBlur = 0; ctx.fillStyle = '#eafcff';
-      ctx.beginPath(); ctx.ellipse(0, -1 * S, 2.4 * S, 8 * S, 0, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -7 * S); ctx.lineTo(2.2 * S, 0); ctx.lineTo(0, 7 * S); ctx.lineTo(-2.2 * S, 0); ctx.closePath(); ctx.fill();
     } else {
       ctx.shadowColor = '#fff27a'; ctx.shadowBlur = 8;
       ctx.fillStyle = '#ffd166';
