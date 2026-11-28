@@ -320,8 +320,6 @@ function render(dt) {
   drawBackground(dt);
   ctx.save();
   if (shake > 0.3) { ctx.translate((Math.random() - .5) * shake * S, (Math.random() - .5) * shake * S); shake *= 0.86; } else shake = 0;
-  ctx.fillStyle = '#fff27a';
-  ctx.shadowColor = '#fff27a'; ctx.shadowBlur = 8;
   for (var i = 0; i < bullets.length; i++) {
     var bl = bullets[i];
     if (bl.kind) {
@@ -359,18 +357,24 @@ function render(dt) {
       }
       ctx.restore(); continue;
     }
+    // الطلقات العادية والقوية: رسم متجه متوهج (لا يعتمد على صور خارجية)
+    ctx.save();
+    ctx.translate(bl.x, bl.y);
+    ctx.rotate(Math.atan2(bl.vx || 0, bl.v));
     if (bl.dmg > 1) {
-      ctx.fillStyle = '#ffb347'; ctx.shadowColor = '#ffb347';
-      ctx.fillRect(bl.x - 3.5 * S, bl.y - 11 * S, 7 * S, 22 * S);
-      ctx.fillStyle = '#fff27a'; ctx.shadowColor = '#fff27a';
-    } else if (imgReady(powerBulletImg)) {
-      ctx.save(); ctx.shadowBlur = 0;
-      ctx.translate(bl.x, bl.y); ctx.rotate(Math.atan2(bl.vx || 0, bl.v));
-      ctx.drawImage(powerBulletImg, -8 * S, -12.7 * S, 16 * S, 25.4 * S);
-      ctx.restore();
-      ctx.fillStyle = '#fff27a'; ctx.shadowColor = '#fff27a';
-      continue;
-    } else ctx.fillRect(bl.x - 2 * S, bl.y - 8 * S, 4 * S, 14 * S);
+      ctx.shadowColor = '#5ee7ff'; ctx.shadowBlur = 12;
+      ctx.fillStyle = '#2f8cff';
+      ctx.beginPath(); ctx.ellipse(0, 0, 5 * S, 12 * S, 0, 0, 6.283); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#eafcff';
+      ctx.beginPath(); ctx.ellipse(0, -1 * S, 2.4 * S, 8 * S, 0, 0, 6.283); ctx.fill();
+    } else {
+      ctx.shadowColor = '#fff27a'; ctx.shadowBlur = 8;
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.ellipse(0, 0, 3 * S, 9 * S, 0, 0, 6.283); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#fffbe0';
+      ctx.beginPath(); ctx.ellipse(0, -0.5 * S, 1.4 * S, 6 * S, 0, 0, 6.283); ctx.fill();
+    }
+    ctx.restore();
   }
   ctx.shadowBlur = 0;
   for (var a = 0; a < aliens.length; a++) drawAlien(aliens[a]);
@@ -513,7 +517,6 @@ musicBtn.addEventListener('click', function () {
   if (musicMuted) stopMusic();
   else if (!muted && running && !paused) startMusic();
 });
-
 
 resize(); hearts();
 document.getElementById('quickMute').classList.toggle('off', muted);
