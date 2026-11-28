@@ -160,6 +160,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 /* ========== فصل الشاشات: القائمة لحال واللعب لحال ========== */
 #app:has(#overlay:not(.hidden)) #cv{visibility:hidden}
 #overlay{background-image:radial-gradient(1.2px 1.2px at 20px 30px,rgba(255,255,255,.75),transparent),radial-gradient(1px 1px at 120px 90px,rgba(255,255,255,.5),transparent),radial-gradient(1.4px 1.4px at 200px 160px,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 60px 210px,rgba(255,255,255,.4),transparent),radial-gradient(1.1px 1.1px at 170px 40px,rgba(255,255,255,.55),transparent),radial-gradient(80% 55% at 50% 0%,rgba(30,60,160,.35),transparent 70%);background-size:260px 260px,260px 260px,260px 260px,260px 260px,260px 260px,100% 100%;background-repeat:repeat,repeat,repeat,repeat,repeat,no-repeat;background-color:rgba(7,11,34,.97)}
+/* إصلاح التداخل: إخفاء بطاقة النتائج في الرئيسية + منع انضغاط العناصر */
+#resultCard[hidden],#rsRecord[hidden]{display:none}
+#overlay>*{flex-shrink:0}
+#homeHero{flex:0 0 150px}
 </style>
 </head>
 <body>
