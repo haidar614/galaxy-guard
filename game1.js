@@ -27,15 +27,15 @@ var maxLives = 3;
 
 /* ---------- الكومبو والاهتزاز ---------- */
 var combo = 0, comboT = 0, comboBest = 0, shake = 0;
-function comboMult() { return Math.min(4, 1 + Math.floor(combo / 5)); }
+function comboMult() { return Math.min(3, 1 + Math.floor(combo / 8)); }   // كل 8 وحوش متتالية يزيد المضاعف، وأقصاه x3
 function addKillScore(al) {
-  combo++; comboT = 2.5;
+  combo++; comboT = 3.5;
   if (combo > comboBest) comboBest = combo;
   var mul = comboMult();
   score += al.pts * mul;
   scoreEl.textContent = score;
   checkLevel();
-  if (combo % 5 === 0) {
+  if (combo % 8 === 0) {
     powerToast('كومبو x' + mul + '!');
     tone(660 + Math.min(combo, 40) * 12, 1320, 0.12, 'square', 0.05);
   }
@@ -128,13 +128,13 @@ function flushClaims() {
     .catch(function (e) { console.warn('claim failed', e); });
 }
 function claimRun() {
-  var total = runCoins + Math.floor(score / 10);   // مكافأة نهاية الجولة: كل 10 نقاط = عملة
+  var total = runCoins + Math.floor(score / 15);   // مكافأة نهاية الجولة: كل 15 نقطة = عملة
   if (total && runToken) pendingClaims.push({ token: runToken, score: Math.floor(score), coins: total });
   runCoins = 0; runToken = null;
   flushClaims();
 }
 function awardCoins(al) {
-  var n = al.type === 'boss' ? 25 : al.type === 'big' ? 6 : (Math.random() < (al.type === 'zig' ? 0.6 : 0.4) ? 1 : 0);
+  var n = al.type === 'boss' ? 20 : al.type === 'big' ? 4 : (Math.random() < (al.type === 'zig' ? 0.5 : 0.3) ? 1 : 0);
   if (!n) return;
   runCoins += n;
   cfloats.push({ x: al.x, y: al.y, n: n, t: 0 });
@@ -261,16 +261,16 @@ function spawnSwarm() {
       makeAlien('small', Math.max(24 * S, Math.min(W - 24 * S, cx + off * gap)), -30 * S - Math.abs(off) * 34 * S);
     }
   } else if (kind === 'snake') {
-    for (i = 0; i < 6; i++) makeAlien('zig', cx, -30 * S - i * 52 * S, { sway: 70 * S });
+    for (i = 0; i < 4; i++) makeAlien('zig', cx, -30 * S - i * 52 * S, { sway: 70 * S });
   } else if (kind === 'ring') {
-    for (i = 0; i < 8; i++) {
-      var a = i / 8 * 6.283;
+    for (i = 0; i < 6; i++) {
+      var a = i / 6 * 6.283;
       makeAlien('small', Math.max(24 * S, Math.min(W - 24 * S, cx + Math.cos(a) * 70 * S)), -90 * S + Math.sin(a) * 55 * S);
     }
   } else {
-    for (i = 0; i < 8; i++) {
-      var col = i % 4, row = Math.floor(i / 4);
-      makeAlien('small', Math.max(24 * S, Math.min(W - 24 * S, cx + (col - 1.5) * gap)), -30 * S - row * 48 * S);
+    for (i = 0; i < 6; i++) {
+      var col = i % 3, row = Math.floor(i / 3);
+      makeAlien('small', Math.max(24 * S, Math.min(W - 24 * S, cx + (col - 1) * gap)), -30 * S - row * 48 * S);
     }
   }
 }
@@ -341,7 +341,7 @@ function end(withdrew) {
     document.getElementById('rsScore').textContent = Math.floor(score);
     document.getElementById('rsLevel').textContent = level;
     document.getElementById('rsBest').textContent = best;
-    document.getElementById('rsCoins').textContent = '+' + (runToken ? (runCoins + Math.floor(score / 10)) : 0);
+    document.getElementById('rsCoins').textContent = '+' + (runToken ? (runCoins + Math.floor(score / 15)) : 0);
     document.getElementById('rsRecord').hidden = !isRecord;
   }
   claimRun();
@@ -494,10 +494,16 @@ function update(dt) {
   fireT -= dt;
   if (fireT <= 0) { fire(); fireT = ship.fireInt; }
   spawnT -= dt;
-  if (spawnT <= 0) { spawn(); spawnT = (0.5 + Math.random() * 0.5) * Math.max(0.32, 1.05 - level * 0.04) * (aliens.some(function (q) { return q.type === 'boss'; }) ? 2.2 : 1); }
+  if (spawnT <= 0) {                 // ظهور منضبط: سقف لعدد الوحوش الحيّة على الشاشة
+    var live = 0, hasBoss = false;
+    for (var _si = 0; _si < aliens.length; _si++) { if (aliens[_si].type === 'boss') hasBoss = true; else live++; }
+    var cap = hasBoss ? 3 : Math.min(7, 3 + Math.floor(level / 3));   // المستوى 1: 3 وحوش، ثم يزيد واحد كل 3 مستويات (حتى 7)
+    if (live < cap) { spawn(); spawnT = (0.7 + Math.random() * 0.5) * Math.max(0.8, 1.5 - level * 0.04); }
+    else spawnT = 0.25;
+  }
   if (level >= 2 && !aliens.some(function (q) { return q.type === 'boss'; })) {
     swarmT -= dt;
-    if (swarmT <= 0) { spawnSwarm(); swarmT = 10 + Math.random() * 5; }
+    if (swarmT <= 0 && aliens.length <= 1) { spawnSwarm(); swarmT = 14 + Math.random() * 6; }   // السرب فقط عندما تكون الشاشة شبه فارغة
   }
 
   // رصاص اللاعب
