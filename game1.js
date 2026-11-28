@@ -226,12 +226,12 @@ function checkLevel() {
   }
 }
 function difficultyTier() { return Math.floor((level - 1) / 5); }
-function speedMul() { return Math.min(2.8, Math.pow(1.045, level - 1)); }
+function speedMul() { return Math.min(2.0, Math.pow(1.03, level - 1)); }
 
 function alienDef(type) {
   return {
     small: { r: 20, hp: 1, v: 85, c: '#7cfc9a', pts: 1 },
-    zig: { r: 19, hp: 1, v: 105, c: '#ff7ad9', pts: 2 },
+    zig: { r: 19, hp: 1, v: 80, c: '#ff7ad9', pts: 2 },
     big: { r: 28, hp: 4 + Math.floor(level / 2), v: 55, c: '#ffb347', pts: 5 }
   }[type];
 }
@@ -490,8 +490,8 @@ function update(dt) {
   fireT -= dt;
   if (fireT <= 0) { fire(); fireT = ship.fireInt; }
   spawnT -= dt;
-  if (spawnT <= 0) { spawn(); spawnT = (0.5 + Math.random() * 0.5) * Math.max(0.32, 1.05 - level * 0.04); }
-  if (level >= 2) {
+  if (spawnT <= 0) { spawn(); spawnT = (0.5 + Math.random() * 0.5) * Math.max(0.32, 1.05 - level * 0.04) * (aliens.some(function (q) { return q.type === 'boss'; }) ? 2.2 : 1); }
+  if (level >= 2 && !aliens.some(function (q) { return q.type === 'boss'; })) {
     swarmT -= dt;
     if (swarmT <= 0) { spawnSwarm(); swarmT = 10 + Math.random() * 5; }
   }
@@ -582,7 +582,7 @@ function update(dt) {
       if (a2.type === 'zig') {
         if (a2.dodgeT > 0) {
           a2.dodgeT -= dt;
-          a2.x += (a2.dodgeDir || 1) * 230 * S * dt;
+          a2.x += (a2.dodgeDir || 1) * 170 * S * dt;
         } else {
           a2.x += Math.max(-1, Math.min(1, (ship.x - a2.x) / (W * 0.5))) * 40 * S * dt + Math.sin(clock * 3 + a2.ph) * 30 * S * dt;
           for (var bi3 = 0; bi3 < bullets.length; bi3++) {
